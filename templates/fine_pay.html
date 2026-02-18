@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Fine Payment{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Fine Payment</h1>
+
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="success-message">{{ success }}</div>
+    <div class="form-actions" style="margin-top:1rem;">
+        <a href="/user/dashboard" class="btn-primary">Back to Dashboard</a>
+        <a href="/transactions/return" class="btn-secondary">Return Another Book</a>
+    </div>
+
+    {% elif transaction and fine %}
+    <form method="POST" action="/transactions/fine-pay" onsubmit="return validateFinePayForm()">
+        <input type="hidden" name="transaction_id" value="{{ transaction.id }}">
+        <input type="hidden" name="fine_id" value="{{ fine.id }}">
+        <input type="hidden" name="return_date" value="{{ return_date }}">
+
+        <div class="form-group">
+            <label>Book / Movie Name</label>
+            <input type="text" value="{{ transaction.book.title }}" readonly class="readonly-field">
+        </div>
+
+        <div class="form-group">
+            <label>Author / Director</label>
+            <input type="text" value="{{ transaction.book.author }}" readonly class="readonly-field">
+        </div>
+
+        <div class="form-group">
+            <label>Serial Number</label>
+            <input type="text" value="{{ transaction.serial_number }}" readonly class="readonly-field">
+        </div>
+
+        <div class="form-group">
+            <label>Issue Date</label>
+            <input type="date" value="{{ transaction.issue_date.strftime('%Y-%m-%d') }}" readonly
+                class="readonly-field">
+        </div>
+
+        <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" value="{{ transaction.due_date.strftime('%Y-%m-%d') }}" readonly class="readonly-field">
+        </div>
+
+        <div class="form-group">
+            <label>Return Date</label>
+            <input type="date" value="{{ return_date }}" readonly class="readonly-field">
+        </div>
+
+        <div class="form-group">
+            <label>Fine Amount</label>
+            <input type="text" value="₹{{ '%.2f'|format(fine.amount) }}" readonly
+                class="readonly-field {% if fine.amount > 0 %}has-fine{% endif %}">
+            {% if fine.amount > 0 %}
+            <span class="hint-text fine-warning">⚠ A fine of ₹{{ '%.2f'|format(fine.amount) }} is due. Please pay before
+                confirming.</span>
+            {% else %}
+            <span class="hint-text" style="color:#27ae60;">✓ No fine applicable for this return.</span>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="fine_paid" id="fine_paid" data-fine-amount="{{ fine.amount }}" {% if
+                    fine.amount==0 %}checked disabled{% endif %}>
+                <span>Fine Paid</span>
+                {% if fine.amount > 0 %}
+                <span class="required"> * (required to complete return)</span>
+                {% endif %}
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label for="remarks">Remarks (Optional)</label>
+            <textarea id="remarks" name="remarks" rows="3"
+                placeholder="Any additional notes...">{{ fine.remarks or '' }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Confirm &amp; Complete Return</button>
+            <a href="/user/dashboard" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+
+    {% else %}
+    <div class="info-message">
+        <p>No transaction found. Please go back and return a book first.</p>
+        <a href="/transactions/return" class="btn-primary" style="margin-top:1rem; display:inline-block;">Return
+            Book</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .required {
+        color: #e74c3c;
+        font-size: 0.85rem;
+    }
+
+    .hint-text {
+        font-size: 0.85rem;
+        display: block;
+        margin-top: 0.25rem;
+        color: #7f8c8d;
+    }
+
+    .fine-warning {
+        color: #c0392b;
+        font-weight: 500;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        font-weight: normal;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+        width: auto;
+        margin: 0;
+    }
+
+    .info-message {
+        background: #e8f4fd;
+        color: #1a5276;
+        padding: 1.5rem;
+        border-radius: 4px;
+        border: 1px solid #aed6f1;
+    }
+</style>
+{% endblock %}

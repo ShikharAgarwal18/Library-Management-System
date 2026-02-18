@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Update Membership{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Update Membership</h1>
+
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="success-message">{{ success }}</div>
+    {% endif %}
+
+    <!-- data-search-by used by JS to set initial visibility -->
+    <div class="search-section" id="search-section" data-search-by="{{ request.query_params.search_by or 'username' }}">
+        <form method="GET" action="/admin/memberships/update">
+            <div class="form-group">
+                <label>Search By <span class="required">*</span></label>
+                <div class="radio-group" style="margin-bottom:0.5rem;">
+                    <label>
+                        <input type="radio" name="search_by" value="username" {% if request.query_params.search_by
+                            !='membership_number' %}checked{% endif %} onchange="toggleSearchField(this.value)">
+                        Username
+                    </label>
+                    <label>
+                        <input type="radio" name="search_by" value="membership_number" {% if
+                            request.query_params.search_by=='membership_number' %}checked{% endif %}
+                            onchange="toggleSearchField(this.value)"> Membership Number
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="search-group">
+                    <input type="text" id="search_username" name="username"
+                        value="{{ request.query_params.username or '' }}" placeholder="Enter username">
+                    <input type="text" id="search_membership_number" name="membership_number"
+                        value="{{ request.query_params.membership_number or '' }}" placeholder="e.g. M1A2B3C4"
+                        class="hidden-field">
+                    <button type="submit" class="btn-secondary">Search</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if membership %}
+    <div class="membership-info">
+        <table class="info-table">
+            <tr>
+                <th>Membership Number</th>
+                <td><strong>{{ membership.membership_number }}</strong></td>
+            </tr>
+            <tr>
+                <th>Member Name</th>
+                <td>{{ membership.user.name }}</td>
+            </tr>
+            <tr>
+                <th>Username</th>
+                <td>{{ membership.user.username }}</td>
+            </tr>
+            <tr>
+                <th>Start Date</th>
+                <td>{{ membership.start_date.strftime('%d %b %Y') }}</td>
+            </tr>
+            <tr>
+                <th>End Date</th>
+                <td>{{ membership.end_date.strftime('%d %b %Y') }}</td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td><span class="status-badge {{ membership.status.value }}">{{ membership.status.value | capitalize
+                        }}</span></td>
+            </tr>
+        </table>
+    </div>
+
+    <form method="POST" action="/admin/memberships/update">
+        <input type="hidden" name="membership_number" value="{{ membership.membership_number }}">
+
+        <div class="form-group">
+            <label>Action <span class="required">*</span></label>
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="action" value="extend" checked onchange="toggleExtend(true)"> Extend
+                    Membership
+                </label>
+                <label>
+                    <input type="radio" name="action" value="cancel" onchange="toggleExtend(false)"> Cancel Membership
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group" id="extend-duration-group">
+            <label>Extend By <span class="required">*</span></label>
+            <div class="radio-group">
+                <label><input type="radio" name="extend_months" value="6" checked> 6 Months</label>
+                <label><input type="radio" name="extend_months" value="12"> 1 Year</label>
+                <label><input type="radio" name="extend_months" value="24"> 2 Years</label>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Update Membership</button>
+            <a href="/admin/dashboard" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+    {% endif %}
+</div>
+
+<style>
+    .required {
+        color: #e74c3c;
+    }
+
+    .hidden-field {
+        display: none;
+    }
+
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-table th {
+        text-align: left;
+        padding: 0.5rem 1rem 0.5rem 0;
+        color: #7f8c8d;
+        font-weight: 500;
+        width: 40%;
+    }
+
+    .info-table td {
+        padding: 0.5rem 0;
+        color: #2c3e50;
+    }
+</style>
+
+<script>
+    function toggleSearchField(val) {
+        var uField = document.getElementById('search_username');
+        var mField = document.getElementById('search_membership_number');
+        if (val === 'membership_number') {
+            uField.classList.add('hidden-field');
+            mField.classList.remove('hidden-field');
+        } else {
+            uField.classList.remove('hidden-field');
+            mField.classList.add('hidden-field');
+        }
+    }
+    function toggleExtend(show) {
+        document.getElementById('extend-duration-group').style.display = show ? 'block' : 'none';
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        var searchBy = document.getElementById('search-section').dataset.searchBy;
+        toggleSearchField(searchBy);
+    });
+</script>
+{% endblock %}

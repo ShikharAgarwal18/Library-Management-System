@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Search Books{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 900px;">
+    <h1>Search Available Books</h1>
+    
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+    
+    <form method="POST" action="/transactions/search" onsubmit="return validateSearchForm()">
+        <div class="search-row">
+            <div class="form-group" style="flex:1;">
+                <label for="search_by">Search By (optional)</label>
+                <select id="search_by" name="search_by">
+                    <option value="">-- Select Filter --</option>
+                    <option value="title" {% if search_by == 'title' %}selected{% endif %}>Title</option>
+                    <option value="author" {% if search_by == 'author' %}selected{% endif %}>Author</option>
+                    <option value="isbn" {% if search_by == 'isbn' %}selected{% endif %}>ISBN/UPC</option>
+                    <option value="category" {% if search_by == 'category' %}selected{% endif %}>Category</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex:2;">
+                <label for="search_value">Search Term (optional)</label>
+                <input type="text" id="search_value" name="search_value" value="{{ search_value or '' }}" placeholder="Enter title, author, ISBN or category...">
+            </div>
+            <div class="form-group" style="flex:0; align-self:flex-end;">
+                <button type="submit" class="btn-primary">Search</button>
+            </div>
+        </div>
+        <span class="error-text" id="search-error"></span>
+        <p class="hint-text">Tip: Fill in at least one field — the filter dropdown or the search term — before searching.</p>
+    </form>
+    
+    {% if books %}
+    <div class="results-section">
+        <h2>Available Books ({{ books|length }} found)</h2>
+        <form method="GET" action="/transactions/issue" onsubmit="return validateBookSelection()">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>ISBN/UPC</th>
+                        <th>Category</th>
+                        <th>Available</th>
+                        <th>Select</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td>{{ book.title }}</td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.isbn }}</td>
+                        <td>{{ book.category }}</td>
+                        <td>{{ book.available_quantity }}</td>
+                        <td style="text-align:center;">
+                            <input type="radio" name="book_id" value="{{ book.id }}" title="Select this book">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <span class="error-text" id="book-select-error"></span>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Issue Selected Book</button>
+            </div>
+        </form>
+    </div>
+    {% elif no_results %}
+    <div class="info-message">No available books found matching your search. Please try different criteria.</div>
+    {% endif %}
+</div>
+
+<style>
+.search-row { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.hint-text { color: #7f8c8d; font-size: 0.85rem; margin-top: 0.25rem; }
+.info-message { background: #e8f4fd; color: #1a5276; padding: 1rem; border-radius: 4px; border: 1px solid #aed6f1; }
+</style>
+{% endblock %}

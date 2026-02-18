@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 800px;">
+    <h1>User Management</h1>
+
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="success-message">{{ success }}</div>
+    {% endif %}
+
+    <!-- New / Existing Radio Toggle -->
+    <div class="form-group">
+        <label>Select Option</label>
+        <div class="radio-group">
+            <label>
+                <input type="radio" name="user_mode" value="new" {% if active_tab !='existing' %}checked{% endif %}
+                    onchange="toggleUserMode('new')"> New User
+            </label>
+            <label>
+                <input type="radio" name="user_mode" value="existing" {% if active_tab=='existing' %}checked{% endif %}
+                    onchange="toggleUserMode('existing')"> Existing User
+            </label>
+        </div>
+    </div>
+
+    <!-- NEW USER SECTION -->
+    <div id="new-user-section" {% if active_tab=='existing' %}style="display:none;" {% endif %}>
+        <h2>Add New User</h2>
+        <form method="POST" action="/admin/users/add" onsubmit="return validateNewUserForm()">
+            <div class="form-group">
+                <label for="name">Full Name <span class="required">*</span></label>
+                <input type="text" id="name" name="name" required placeholder="Enter full name">
+                <span class="error-text" id="name-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username <span class="required">*</span></label>
+                <input type="text" id="username" name="username" required placeholder="Enter username">
+                <span class="error-text" id="username-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password <span class="required">*</span></label>
+                <input type="password" id="password" name="password" required placeholder="Minimum 6 characters">
+                <span class="error-text" id="password-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Role</label>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="role" value="user" checked> User
+                    </label>
+                    <label>
+                        <input type="radio" name="role" value="admin"> Admin
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Add User</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- EXISTING USER SECTION -->
+    <div id="existing-user-section" {% if active_tab !='existing' %}style="display:none;" {% endif %}>
+        <h2>Update Existing User</h2>
+
+        <!-- Lookup form -->
+        <form method="GET" action="/admin/users" onsubmit="appendExistingTab(this)">
+            <input type="hidden" name="active_tab_param" value="existing">
+            <div class="form-group">
+                <label for="lookup_username">Enter Username to Look Up <span class="required">*</span></label>
+                <div class="search-group">
+                    <input type="text" id="lookup_username" name="lookup_username" value="{{ lookup_username or '' }}"
+                        placeholder="Enter exact username" required>
+                    <button type="submit" class="btn-secondary">Look Up</button>
+                </div>
+            </div>
+            {% if lookup_error %}
+            <div class="error-message" style="margin-top:0.5rem;">{{ lookup_error }}</div>
+            {% endif %}
+        </form>
+
+        {% if existing_user %}
+        <form method="POST" action="/admin/users/update">
+            <input type="hidden" name="username" value="{{ existing_user.username }}">
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" value="{{ existing_user.name }}" readonly class="readonly-field">
+            </div>
+
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" value="{{ existing_user.username }}" readonly class="readonly-field">
+            </div>
+
+            <div class="form-group">
+                <label>Role</label>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="role" value="user" {% if existing_user.role.value=='user' %}checked{%
+                            endif %}> User
+                    </label>
+                    <label>
+                        <input type="radio" name="role" value="admin" {% if existing_user.role.value=='admin'
+                            %}checked{% endif %}> Admin
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="is_active" id="is_active" {% if existing_user.is_active %}checked{%
+                        endif %}>
+                    <span>Account Active</span>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Update User</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- Users List -->
+    <div class="user-list-section" style="margin-top: 2rem;">
+        <h2>All Users</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.role.value | capitalize }}</td>
+                    <td>
+                        <span class="status-badge {% if user.is_active %}active{% else %}inactive{% endif %}">
+                            {{ 'Active' if user.is_active else 'Inactive' }}
+                        </span>
+                    </td>
+                    <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .required {
+        color: #e74c3c;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        font-weight: normal;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+        width: auto;
+        margin: 0;
+    }
+</style>
+
+<script>
+    function toggleUserMode(mode) {
+        document.getElementById('new-user-section').style.display = mode === 'new' ? 'block' : 'none';
+        document.getElementById('existing-user-section').style.display = mode === 'existing' ? 'block' : 'none';
+    }
+
+    function validateNewUserForm() {
+        let isValid = true;
+        const name = document.getElementById('name');
+        const username = document.getElementById('username');
+        const password = document.getElementById('password');
+
+        document.querySelectorAll('.error-text').forEach(el => el.textContent = '');
+
+        if (!name.value.trim()) {
+            document.getElementById('name-error').textContent = 'Full name is required.';
+            isValid = false;
+        }
+        if (!username.value.trim()) {
+            document.getElementById('username-error').textContent = 'Username is required.';
+            isValid = false;
+        }
+        if (!password.value.trim()) {
+            document.getElementById('password-error').textContent = 'Password is required.';
+            isValid = false;
+        } else if (password.value.length < 6) {
+            document.getElementById('password-error').textContent = 'Password must be at least 6 characters.';
+            isValid = false;
+        }
+        return isValid;
+    }
+</script>
+{% endblock %}

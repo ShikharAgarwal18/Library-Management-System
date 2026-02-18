@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Welcome, {{ user.name }}</h1>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ my_books }}</div>
+        <div class="stat-label">Books Issued</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-value">{{ my_fines }}</div>
+        <div class="stat-label">Pending Fines</div>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <h2>Quick Actions</h2>
+    <div class="action-buttons">
+        <a href="/transactions/search" class="btn-secondary">Search Books</a>
+        <a href="/reports?report_type=issued" class="btn-secondary">My Issued Books</a>
+        <a href="/reports?report_type=fines" class="btn-secondary">My Fines</a>
+    </div>
+</div>
+{% endblock %}

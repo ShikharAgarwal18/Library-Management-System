@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Update Book / Movie{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Update Book / Movie</h1>
+
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="success-message">{{ success }}</div>
+    {% endif %}
+
+    <div class="search-section">
+        <form method="GET" action="/admin/books/update">
+            <div class="form-group">
+                <label for="isbn">Enter ISBN / UPC / Serial No to Search <span class="required">*</span></label>
+                <div class="search-group">
+                    <input type="text" id="isbn" name="isbn" value="{{ request.query_params.isbn or '' }}"
+                        placeholder="Enter exact ISBN, UPC or Serial No">
+                    <button type="submit" class="btn-secondary">Search</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if book %}
+    <form method="POST" action="/admin/books/update" onsubmit="return validateBookForm()">
+        <input type="hidden" name="original_isbn" value="{{ book.isbn }}">
+
+        <div class="form-group">
+            <label>Item Type <span class="required">*</span></label>
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="item_type" value="book" {% if book.item_type.value=='book' %}checked{%
+                        endif %}> Book
+                </label>
+                <label>
+                    <input type="radio" name="item_type" value="movie" {% if book.item_type.value=='movie' %}checked{%
+                        endif %}> Movie
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="title">Title <span class="required">*</span></label>
+            <input type="text" id="title" name="title" value="{{ book.title }}" required>
+            <span class="error-text" id="title-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="author">Author / Director <span class="required">*</span></label>
+            <input type="text" id="author" name="author" value="{{ book.author }}" required>
+            <span class="error-text" id="author-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="isbn_field">ISBN / UPC / Serial No <span class="required">*</span></label>
+            <input type="text" id="isbn_field" name="isbn" value="{{ book.isbn }}" required>
+            <span class="error-text" id="isbn-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="publisher">Publisher / Studio <span class="required">*</span></label>
+            <input type="text" id="publisher" name="publisher" value="{{ book.publisher }}" required>
+            <span class="error-text" id="publisher-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="publication_year">Year <span class="required">*</span></label>
+            <input type="number" id="publication_year" name="publication_year" value="{{ book.publication_year }}"
+                min="1800" required>
+            <span class="error-text" id="year-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category / Genre <span class="required">*</span></label>
+            <input type="text" id="category" name="category" value="{{ book.category }}" required>
+            <span class="error-text" id="category-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label>Availability Status <span class="required">*</span></label>
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="availability_status" value="available" {% if book.available_quantity> 0
+                    %}checked{% endif %}> Available
+                </label>
+                <label>
+                    <input type="radio" name="availability_status" value="unavailable" {% if book.available_quantity==0
+                        %}checked{% endif %}> Unavailable
+                </label>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Update Item</button>
+            <a href="/admin/dashboard" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+    {% endif %}
+</div>
+
+<style>
+    .required {
+        color: #e74c3c;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const yearField = document.getElementById('publication_year');
+        if (yearField) yearField.max = new Date().getFullYear();
+    });
+</script>
+{% endblock %}

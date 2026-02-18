@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - {% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/validate.js"></script>
+</head>
+<body>
+    <div class="container">
+        {% if request.session.get('user_id') %}
+        <nav class="navbar">
+            <div class="nav-brand">
+                Library Management System
+            </div>
+            <div class="nav-user">
+                Welcome, {{ request.session.get('user_name') }}
+                <a href="/logout" class="btn-logout">Logout</a>
+            </div>
+        </nav>
+        {% endif %}
+        
+        <div class="main-content">
+            {% if request.session.get('user_id') %}
+            <aside class="sidebar">
+                <ul class="sidebar-menu">
+                    {% if request.session.get('user_role') == 'admin' %}
+                    <li><a href="/admin/dashboard">Dashboard</a></li>
+                    <li class="menu-header">Maintenance</li>
+                    <li><a href="/admin/books/add">Add Book</a></li>
+                    <li><a href="/admin/books/update">Update Book</a></li>
+                    <li><a href="/admin/memberships/add">Add Membership</a></li>
+                    <li><a href="/admin/memberships/update">Update Membership</a></li>
+                    <li><a href="/admin/users">User Management</a></li>
+                    {% else %}
+                    <li><a href="/user/dashboard">Dashboard</a></li>
+                    {% endif %}
+                    
+                    <li class="menu-header">Transactions</li>
+                    <li><a href="/transactions/search">Search Book</a></li>
+                    <li><a href="/transactions/issue">Issue Book</a></li>
+                    <li><a href="/transactions/return">Return Book</a></li>
+                    
+                    <li class="menu-header">Reports</li>
+                    <li><a href="/reports?report_type=issued">Issued Books</a></li>
+                    <li><a href="/reports?report_type=returned">Returned Books</a></li>
+                    <li><a href="/reports?report_type=fines">Pending Fines</a></li>
+                    {% if request.session.get('user_role') == 'admin' %}
+                    <li><a href="/reports?report_type=members">Members List</a></li>
+                    {% endif %}
+                </ul>
+            </aside>
+            {% endif %}
+            
+            <main class="content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Add Book / Movie{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Add New Book / Movie</h1>
+
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="success-message">{{ success }}</div>
+    {% endif %}
+
+    <form method="POST" action="/admin/books/add" onsubmit="return validateBookForm()">
+        <div class="form-group">
+            <label>Item Type <span class="required">*</span></label>
+            <div class="radio-group">
+                <label><input type="radio" name="item_type" value="book" checked> Book</label>
+                <label><input type="radio" name="item_type" value="movie"> Movie</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="title">Title <span class="required">*</span></label>
+            <input type="text" id="title" name="title" required placeholder="Enter title">
+            <span class="error-text" id="title-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="author">Author / Director <span class="required">*</span></label>
+            <input type="text" id="author" name="author" required placeholder="Enter author or director name">
+            <span class="error-text" id="author-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="isbn">ISBN / UPC / Serial No <span class="required">*</span></label>
+            <input type="text" id="isbn" name="isbn" required placeholder="Enter ISBN, UPC or Serial No">
+            <span class="error-text" id="isbn-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="publisher">Publisher / Studio <span class="required">*</span></label>
+            <input type="text" id="publisher" name="publisher" required placeholder="Enter publisher or studio name">
+            <span class="error-text" id="publisher-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="publication_year">Year <span class="required">*</span></label>
+            <input type="number" id="publication_year" name="publication_year" min="1800" required
+                placeholder="e.g. 2023">
+            <span class="error-text" id="year-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category / Genre <span class="required">*</span></label>
+            <input type="text" id="category" name="category" required placeholder="e.g. Fiction, Science, Drama">
+            <span class="error-text" id="category-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label>Availability Status <span class="required">*</span></label>
+            <div class="radio-group">
+                <label><input type="radio" name="availability_status" value="available" checked> Available</label>
+                <label><input type="radio" name="availability_status" value="unavailable"> Unavailable</label>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Add Item</button>
+            <a href="/admin/dashboard" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .required {
+        color: #e74c3c;
+    }
+</style>
+
+<script>
+    document.getElementById('publication_year').max = new Date().getFullYear();
+</script>
+{% endblock %}

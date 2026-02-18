@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Return Book{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Return Book</h1>
+
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="success-message">{{ success }}</div>
+    {% endif %}
+
+    <div class="search-section">
+        <form method="GET" action="/transactions/return">
+            <div class="form-group">
+                <label for="transaction_id">Enter Transaction ID <span class="required">*</span></label>
+                <div class="search-group">
+                    <input type="number" id="transaction_id" name="transaction_id"
+                        value="{{ request.query_params.transaction_id or '' }}" placeholder="e.g. 1" required>
+                    <button type="submit" class="btn-secondary">Search</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if transaction %}
+    <form method="POST" action="/transactions/return" onsubmit="return validateReturnForm()">
+        <input type="hidden" name="transaction_id" value="{{ transaction.id }}">
+
+        <div class="form-group">
+            <label for="book_name">Book / Movie Name</label>
+            <input type="text" id="book_name" value="{{ transaction.book.title }}" readonly class="readonly-field">
+        </div>
+
+        <div class="form-group">
+            <label for="author">Author / Director</label>
+            <input type="text" id="author" value="{{ transaction.book.author }}" readonly class="readonly-field">
+        </div>
+
+        <div class="form-group">
+            <label for="serial_number">Serial Number <span class="required">*</span></label>
+            <input type="text" id="serial_number" name="serial_number" value="{{ transaction.serial_number }}"
+                placeholder="Enter the book's serial number" required>
+            <span class="error-text" id="serial-number-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="issue_date">Issue Date</label>
+            <input type="date" id="issue_date" value="{{ transaction.issue_date.strftime('%Y-%m-%d') }}" readonly
+                class="readonly-field">
+        </div>
+
+        <div class="form-group">
+            <label for="return_date">Return Date <span class="required">*</span></label>
+            <input type="date" id="return_date" name="return_date" value="{{ default_return }}" required>
+            <span class="hint-text">Pre-filled with due date. Can be changed to an earlier or later date.</span>
+            <span class="error-text" id="return-date-error"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Confirm Return</button>
+            <a href="/user/dashboard" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+    {% endif %}
+</div>
+
+<style>
+    .required {
+        color: #e74c3c;
+    }
+
+    .hint-text {
+        color: #7f8c8d;
+        font-size: 0.82rem;
+        display: block;
+        margin-top: 0.25rem;
+    }
+</style>
+{% endblock %}

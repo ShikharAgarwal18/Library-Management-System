@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Admin Dashboard</h1>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_books }}</div>
+        <div class="stat-label">Total Books</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-value">{{ total_members }}</div>
+        <div class="stat-label">Total Members</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-value">{{ issued_books }}</div>
+        <div class="stat-label">Issued Books</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-value">{{ pending_fines }}</div>
+        <div class="stat-label">Pending Fines</div>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <h2>Quick Actions</h2>
+    <div class="action-buttons">
+        <a href="/admin/books/add" class="btn-secondary">Add Book</a>
+        <a href="/admin/memberships/add" class="btn-secondary">Add Membership</a>
+        <a href="/admin/users" class="btn-secondary">Manage Users</a>
+        <a href="/transactions/issue" class="btn-secondary">Issue Book</a>
+    </div>
+</div>
+{% endblock %}

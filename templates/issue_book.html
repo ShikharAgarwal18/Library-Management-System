@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Issue Book{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Issue Book</h1>
+
+    {% if error %}
+    <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+    <div class="success-message">{{ success }}</div>
+    {% endif %}
+
+    {% if book %}
+    <form method="POST" action="/transactions/issue" onsubmit="return validateIssueForm()">
+        <input type="hidden" name="book_id" value="{{ book.id }}">
+
+        <div class="form-group">
+            <label for="book_name">Book / Movie Name <span class="required">*</span></label>
+            <input type="text" id="book_name" value="{{ book.title }}" readonly class="readonly-field">
+        </div>
+
+        <div class="form-group">
+            <label for="author">Author / Director</label>
+            <input type="text" id="author" value="{{ book.author }}" readonly class="readonly-field">
+        </div>
+
+        <div class="form-group">
+            <label for="issue_date">Issue Date <span class="required">*</span></label>
+            <input type="date" id="issue_date" name="issue_date" min="{{ today }}" value="{{ today }}" required>
+            <span class="error-text" id="issue-date-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="return_date">Return Date (max 15 days from issue date) <span class="required">*</span></label>
+            <input type="date" id="return_date" name="return_date" min="{{ today }}" max="{{ default_return }}"
+                value="{{ default_return }}" required>
+            <span class="error-text" id="return-date-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="remarks">Remarks (Optional)</label>
+            <textarea id="remarks" name="remarks" rows="3" placeholder="Any notes about this issue..."></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Confirm Issue</button>
+            <a href="/transactions/search" class="btn-secondary">Back to Search</a>
+        </div>
+    </form>
+
+    <script>
+        // Set min/max on return_date dynamically when issue_date changes
+        document.getElementById('issue_date').addEventListener('change', function () {
+            const issueDate = new Date(this.value + 'T00:00:00');
+            const maxReturnDate = new Date(issueDate);
+            maxReturnDate.setDate(maxReturnDate.getDate() + 15);
+
+            const returnDateInput = document.getElementById('return_date');
+            const maxStr = maxReturnDate.toISOString().split('T')[0];
+
+            returnDateInput.min = this.value;
+            returnDateInput.max = maxStr;
+
+            // Auto-set return date to max if it's out of range
+            if (!returnDateInput.value || new Date(returnDateInput.value) > maxReturnDate || new Date(returnDateInput.value) < issueDate) {
+                returnDateInput.value = maxStr;
+            }
+        });
+    </script>
+    {% else %}
+    <div class="info-message">
+        <p>No book selected. Please search for a book and select it first.</p>
+        <a href="/transactions/search" class="btn-primary" style="margin-top:1rem; display:inline-block;">Search
+            Books</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .required {
+        color: #e74c3c;
+    }
+
+    .info-message {
+        background: #e8f4fd;
+        color: #1a5276;
+        padding: 1.5rem;
+        border-radius: 4px;
+        border: 1px solid #aed6f1;
+    }
+</style>
+{% endblock %}

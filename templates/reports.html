@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="reports-container">
+    <h1>Reports</h1>
+    
+    <div class="report-tabs">
+        <a href="/reports?report_type=issued" class="tab {% if report_type == 'issued' %}active{% endif %}">
+            Issued Books
+        </a>
+        <a href="/reports?report_type=returned" class="tab {% if report_type == 'returned' %}active{% endif %}">
+            Returned Books
+        </a>
+        <a href="/reports?report_type=fines" class="tab {% if report_type == 'fines' %}active{% endif %}">
+            Pending Fines
+        </a>
+        {% if user.role.value == 'admin' %}
+        <a href="/reports?report_type=members" class="tab {% if report_type == 'members' %}active{% endif %}">
+            Members List
+        </a>
+        {% endif %}
+    </div>
+    
+    <div class="report-content">
+        {% if report_type == 'issued' %}
+            <h2>Issued Books</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Transaction #</th>
+                        <th>Book</th>
+                        <th>Member</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                    <tr>
+                        <td>{{ item.transaction_number }}</td>
+                        <td>{{ item.book.title }}</td>
+                        <td>{{ item.user.name }}</td>
+                        <td>{{ item.issue_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ item.due_date.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <span class="status-badge {{ item.status.value }}">
+                                {{ item.status.value|upper }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% elif report_type == 'returned' %}
+            <h2>Returned Books</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Transaction #</th>
+                        <th>Book</th>
+                        <th>Member</th>
+                        <th>Issue Date</th>
+                        <th>Return Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                    <tr>
+                        <td>{{ item.transaction_number }}</td>
+                        <td>{{ item.book.title }}</td>
+                        <td>{{ item.user.name }}</td>
+                        <td>{{ item.issue_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ item.return_date.strftime('%Y-%m-%d') if item.return_date else 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% elif report_type == 'fines' %}
+            <h2>Pending Fines</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Transaction #</th>
+                        <th>Book</th>
+                        <th>Member</th>
+                        <th>Fine Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                    <tr>
+                        <td>{{ item.transaction.transaction_number }}</td>
+                        <td>{{ item.transaction.book.title }}</td>
+                        <td>{{ item.transaction.user.name }}</td>
+                        <td>${{ "%.2f"|format(item.amount) }}</td>
+                        <td>
+                            <span class="status-badge {% if item.is_paid %}paid{% else %}unpaid{% endif %}">
+                                {{ 'Paid' if item.is_paid else 'Unpaid' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% elif report_type == 'members' %}
+            <h2>Members List</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                    <tr>
+                        <td>{{ item.username }}</td>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.role.value }}</td>
+                        <td>
+                            <span class="status-badge {% if item.is_active %}active{% else %}inactive{% endif %}">
+                                {{ 'Active' if item.is_active else 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>{{ item.created_at.strftime('%Y-%m-%d') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
